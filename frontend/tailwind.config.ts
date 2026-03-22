@@ -12,6 +12,12 @@ const config: Config = {
         danger: '#dc2626',
         warning: '#f59e0b',
         success: '#10b981',
+        industrial: {
+          dark: '#0f172a',
+          slate: '#1e293b',
+          card: '#1a2332',
+          accent: '#f97316',
+        },
       }
     },
   },
