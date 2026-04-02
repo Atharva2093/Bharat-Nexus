@@ -2,8 +2,6 @@ from fastapi import FastAPI, UploadFile, File, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from PIL import Image
 import io
-import random
-import os
 from dotenv import load_dotenv
 import logging
 
@@ -47,7 +45,7 @@ async def analyze_image(image: UploadFile = File(...)):
     """
     try:
         # Validate file type
-        if not image.content_type.startswith("image/"):
+        if not image.content_type or not image.content_type.startswith("image/"):
             raise HTTPException(status_code=400, detail="Uploaded file must be an image")
         
         # Read image file

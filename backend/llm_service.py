@@ -29,7 +29,17 @@ async def generate_report(detected_issue: str) -> Dict[str, Any]:
         return generate_mock_response(detected_issue)
     
     try:
-        model = genai.GenerativeModel("gemini-pro")
+        model = None
+        for model_name in ["gemini-1.5-flash", "gemini-1.5-pro", "gemini-pro"]:
+            try:
+                model = genai.GenerativeModel(model_name)
+                break
+            except Exception:
+                continue
+
+        if model is None:
+            logger.warning("No Gemini model could be initialized")
+            return generate_mock_response(detected_issue)
         
         prompt = f"""
 You are an expert construction inspector analyzing compliance with Indian Building Standards.
@@ -47,7 +57,11 @@ Return ONLY valid JSON, no additional text.
 """
         
         response = model.generate_content(prompt)
-        response_text = response.text
+        response_text = getattr(response, "text", "") or ""
+
+        if not response_text:
+            logger.warning("Gemini returned empty response text")
+            return generate_mock_response(detected_issue)
         
         # Parse JSON response
         try:
